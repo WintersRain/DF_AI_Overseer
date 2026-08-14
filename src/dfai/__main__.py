@@ -32,6 +32,7 @@ def build_parser() -> argparse.ArgumentParser:
     run = subparsers.add_parser("run", help="Run the autonomous supervisor")
     run.add_argument("--live", action="store_true", help="Actually send inputs to Dwarf Fortress")
     run.add_argument("--steps", type=int, default=None)
+    run.add_argument("--resume", type=Path, default=None, help="Resume an existing run directory")
     return parser
 
 
@@ -84,7 +85,13 @@ def main() -> None:
         return
     if args.command in {"step", "run"}:
         one_step = args.command == "step"
-        supervisor = Supervisor(root, config, live=args.live, max_steps=getattr(args, "steps", None))
+        supervisor = Supervisor(
+            root,
+            config,
+            live=args.live,
+            max_steps=getattr(args, "steps", None),
+            run_dir=getattr(args, "resume", None),
+        )
         run_dir = supervisor.run(one_step=one_step)
         print(f"Run artifacts: {run_dir}")
         if not args.live:

@@ -30,7 +30,7 @@ The project uses Codex CLI account authentication by default, so a separate API 
 
 ## First safe checks
 
-Keep Dwarf Fortress in the foreground during captures and runs. If you alt-tab, the bot refuses capture/input and stops safely; it never steals focus back.
+Dwarf Fortress must be foreground for captures and input. If you alt-tab, the bot pauses without capturing or sending input; it never steals focus back and resumes when the same verified game window is foreground again.
 
 List matching windows:
 

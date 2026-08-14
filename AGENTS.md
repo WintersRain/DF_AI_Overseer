@@ -11,7 +11,7 @@ This repository runs an auditable experiment: can an AI independently choose an 
 - Every model decision, screenshot, executed action, and error must be written to the run audit trail.
 - Prefer the smallest reversible action batch. Re-observe after any action that changes screens or opens a menu.
 - Never send input unless the foreground window is the configured Dwarf Fortress window.
-- Never activate, foreground, or reclaim the game window automatically. If focus is lost, refuse capture/input and stop safely.
+- Never activate, foreground, or reclaim the game window automatically. If focus is lost, pause without capture/input and resume only after the user foregrounds the same verified game process.
 - Stop immediately when the run directory contains a `STOP` file.
 
 ## Coppermind protocol
