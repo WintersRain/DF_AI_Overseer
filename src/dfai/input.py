@@ -18,7 +18,9 @@ user32 = ctypes.windll.user32
 
 INPUT_MOUSE = 0
 INPUT_KEYBOARD = 1
+KEYEVENTF_EXTENDEDKEY = 0x0001
 KEYEVENTF_KEYUP = 0x0002
+KEYEVENTF_SCANCODE = 0x0008
 MOUSEEVENTF_MOVE = 0x0001
 MOUSEEVENTF_LEFTDOWN = 0x0002
 MOUSEEVENTF_LEFTUP = 0x0004
@@ -67,6 +69,8 @@ user32.SendInput.argtypes = [wintypes.UINT, ctypes.POINTER(Input), ctypes.c_int]
 user32.SendInput.restype = wintypes.UINT
 user32.GetSystemMetrics.argtypes = [ctypes.c_int]
 user32.GetSystemMetrics.restype = ctypes.c_int
+user32.MapVirtualKeyW.argtypes = [wintypes.UINT, wintypes.UINT]
+user32.MapVirtualKeyW.restype = wintypes.UINT
 
 VK = {
     "backspace": 0x08, "tab": 0x09, "enter": 0x0D, "escape": 0x1B,
@@ -127,9 +131,19 @@ class InputExecutor:
 
     @classmethod
     def _send_keyboard(cls, virtual_key: int, flags: int = 0) -> None:
+        scan_code = user32.MapVirtualKeyW(virtual_key, 0)
+        if not scan_code:
+            raise ValueError(f"Windows cannot map virtual key 0x{virtual_key:02X} to a scan code")
+        extended_keys = {
+            VK["pageup"], VK["pagedown"], VK["end"], VK["home"],
+            VK["left"], VK["up"], VK["right"], VK["down"], VK["delete"],
+        }
+        scan_flags = flags | KEYEVENTF_SCANCODE
+        if virtual_key in extended_keys:
+            scan_flags |= KEYEVENTF_EXTENDEDKEY
         payload = Input()
         payload.kind = INPUT_KEYBOARD
-        payload.keyboard = KeyboardInput(virtual_key, 0, flags, 0, 0)
+        payload.keyboard = KeyboardInput(0, scan_code, scan_flags, 0, 0)
         cls._send_input(payload)
 
     def _click(self, x_norm: float, y_norm: float, button: str) -> None:
