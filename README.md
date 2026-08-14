@@ -11,7 +11,7 @@ No Gym environment, behavior cloning, local tensors, DFHack, save inspection, or
 - Codex CLI runtime: verified with the existing authenticated account.
 - Coppermind: installed at `E:\VS Code Projects\coppermind`; this project selects a separate `dwarf-fortress-ai` collection.
 - FFmpeg: installed and used for the visual audit recording.
-- Dwarf Fortress: **not currently installed in the discovered Steam library or common standalone locations**. The live window/input test therefore remains pending.
+- Dwarf Fortress: discovered and verified at D:\Steam\steamapps\common\Dwarf Fortress\Dwarf Fortress.exe; title and executable-identity guards pass.
 
 ## Setup
 
@@ -29,6 +29,8 @@ py -m dfai seed-wiki
 The project uses Codex CLI account authentication by default, so a separate API key is not required.
 
 ## First safe checks
+
+Keep Dwarf Fortress in the foreground during captures and runs. If you alt-tab, the bot refuses capture/input and stops safely; it never steals focus back.
 
 List matching windows:
 

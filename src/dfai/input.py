@@ -5,7 +5,12 @@ import time
 from pathlib import Path
 
 from .decision import Action
-from .window import WindowInfo, client_bounds, focus_window, foreground_hwnd
+from .window import (
+    WindowInfo,
+    client_bounds,
+    foreground_hwnd,
+    window_still_belongs_to_process,
+)
 
 
 user32 = ctypes.windll.user32
@@ -54,11 +59,10 @@ class InputExecutor:
             raise KeyboardInterrupt("STOP file detected")
 
     def _guard_target(self) -> None:
+        if not window_still_belongs_to_process(self.window):
+            raise RuntimeError("Executable-identity guard refused to send input")
         if foreground_hwnd() != self.window.hwnd:
-            focus_window(self.window.hwnd)
-            time.sleep(0.2)
-        if foreground_hwnd() != self.window.hwnd:
-            raise RuntimeError("Foreground-window guard refused to send input")
+            raise RuntimeError("Foreground-window guard refused input without changing focus")
 
     def _click(self, x_norm: float, y_norm: float, button: str) -> None:
         bounds = client_bounds(self.window.hwnd)

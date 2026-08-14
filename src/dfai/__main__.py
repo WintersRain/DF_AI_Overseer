@@ -8,7 +8,7 @@ import sys
 
 from .capture import capture_window
 from .codex_runner import CodexRunner
-from .config import executable_status, load_config
+from .config import discover_game_executable, executable_status, load_config
 from .supervisor import Supervisor
 from .window import find_unique_window, visible_windows
 
@@ -44,10 +44,11 @@ def doctor(root: Path, config_path: Path | None) -> int:
         "FFmpeg": bool(status["ffmpeg"]),
         "Coppermind source": Path(r"E:\VS Code Projects\coppermind\src\server.py").exists(),
         "Decision schema": (root / "schemas" / "decision.schema.json").exists(),
+        f"Dwarf Fortress executable ({status['game_executable'] or 'not found'})": bool(status["game_exists"]),
     }
     game_window_found = False
     try:
-        window = find_unique_window(config.game.title_pattern)
+        window = find_unique_window(config.game.title_pattern, str(status["game_executable"]))
         checks[f"Dwarf Fortress window ({window.title})"] = True
         game_window_found = True
     except RuntimeError:
@@ -70,10 +71,11 @@ def main() -> None:
         raise SystemExit(doctor(root, args.config))
     if args.command == "windows":
         for window in visible_windows():
-            print(f"0x{window.hwnd:08X}  {window.title}")
+            print(f"0x{window.hwnd:08X}  {window.title}  [{window.process_path or 'unknown process'}]")
         return
     if args.command == "capture":
-        window = find_unique_window(config.game.title_pattern)
+        game_executable = discover_game_executable(config.game.executable)
+        window = find_unique_window(config.game.title_pattern, game_executable)
         destination = root / "runs" / "manual_capture.png"
         print(capture_window(window, destination))
         return

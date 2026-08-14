@@ -8,7 +8,7 @@ import time
 from .audit import AuditLog, read_state, write_state
 from .capture import capture_window
 from .codex_runner import CodexRunner
-from .config import AppConfig
+from .config import AppConfig, discover_game_executable
 from .input import InputExecutor
 from .recording import Recorder
 from .window import client_bounds, find_unique_window
@@ -30,7 +30,10 @@ class Supervisor:
         self.state_path = self.run_dir / "state.json"
 
     def run(self, one_step: bool = False) -> Path:
-        window = find_unique_window(self.config.game.title_pattern)
+        game_executable = discover_game_executable(self.config.game.executable)
+        if not game_executable:
+            raise RuntimeError("Dwarf Fortress executable was not configured or discovered")
+        window = find_unique_window(self.config.game.title_pattern, game_executable)
         bounds = client_bounds(window.hwnd)
         executor = InputExecutor(window, self.run_dir, self.live)
         model = CodexRunner(self.root, self.config)
@@ -39,10 +42,11 @@ class Supervisor:
             "run_started",
             live=self.live,
             window_title=window.title,
+            process_path=window.process_path,
             bounds=bounds.__dict__,
         )
 
-        recorder = Recorder(self.config.recording, bounds, self.run_dir / "recording.mp4")
+        recorder = Recorder(self.config.recording, window, self.run_dir / "recording.mp4")
         try:
             with recorder:
                 for step in range(int(state.get("step", 0)), self.max_steps):

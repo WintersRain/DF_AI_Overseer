@@ -5,13 +5,13 @@ import subprocess
 import time
 
 from .config import RecordingConfig
-from .window import Bounds
+from .window import WindowInfo
 
 
 class Recorder:
-    def __init__(self, config: RecordingConfig, bounds: Bounds, destination: Path) -> None:
+    def __init__(self, config: RecordingConfig, window: WindowInfo, destination: Path) -> None:
         self.config = config
-        self.bounds = bounds
+        self.window = window
         self.destination = destination
         self.process: subprocess.Popen[bytes] | None = None
 
@@ -23,10 +23,7 @@ class Recorder:
             "-y",
             "-f", "gdigrab",
             "-framerate", str(self.config.fps),
-            "-offset_x", str(self.bounds.left),
-            "-offset_y", str(self.bounds.top),
-            "-video_size", f"{self.bounds.width}x{self.bounds.height}",
-            "-i", "desktop",
+            "-i", f"title={self.window.title}",
             "-c:v", "libx264",
             "-preset", "ultrafast",
             "-pix_fmt", "yuv420p",

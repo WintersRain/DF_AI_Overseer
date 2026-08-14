@@ -1,5 +1,6 @@
 [game]
 title_pattern = "^Dwarf Fortress$"
+# Leave blank to search common Steam roots on every mounted drive.
 executable = ""
 
 [run]

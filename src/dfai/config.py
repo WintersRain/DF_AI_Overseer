@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 import shutil
+import string
 import tomllib
 
 
@@ -88,11 +89,37 @@ def load_config(path: Path | str | None = None) -> AppConfig:
     return config
 
 
+def discover_game_executable(configured: str = "") -> str:
+    """Resolve a configured executable or search common Steam roots on every drive."""
+    if configured:
+        configured_path = Path(configured)
+        if configured_path.is_file():
+            return str(configured_path.resolve())
+
+    relative_candidates = (
+        Path("Steam/steamapps/common/Dwarf Fortress/Dwarf Fortress.exe"),
+        Path("SteamLibrary/steamapps/common/Dwarf Fortress/Dwarf Fortress.exe"),
+        Path("Program Files (x86)/Steam/steamapps/common/Dwarf Fortress/Dwarf Fortress.exe"),
+        Path("Program Files/Steam/steamapps/common/Dwarf Fortress/Dwarf Fortress.exe"),
+    )
+    for letter in string.ascii_uppercase:
+        drive = Path(f"{letter}:/")
+        if not drive.exists():
+            continue
+        for relative in relative_candidates:
+            candidate = drive / relative
+            if candidate.is_file():
+                return str(candidate.resolve())
+    return ""
+
+
 def executable_status(config: AppConfig) -> dict[str, str | bool]:
+    game_executable = discover_game_executable(config.game.executable)
     return {
         "codex": shutil.which(config.codex.command) or "",
         "ffmpeg": shutil.which(config.recording.ffmpeg_command) or "",
+        "game_executable": game_executable,
         "game_configured": bool(config.game.executable),
-        "game_exists": bool(config.game.executable and Path(config.game.executable).exists()),
+        "game_exists": bool(game_executable),
     }
 
