@@ -1,0 +1,29 @@
+[game]
+title_pattern = "^Dwarf Fortress$"
+executable = ""
+
+[run]
+max_steps = 2000
+max_actions_per_decision = 4
+capture_delay_seconds = 0.8
+decision_timeout_seconds = 600
+minimum_confidence = 0.45
+run_root = "runs"
+
+[recording]
+enabled = true
+fps = 10
+ffmpeg_command = "ffmpeg"
+
+[codex]
+command = "codex.cmd"
+reasoning_effort = "high"
+coppermind_project = "dwarf-fortress-ai"
+
+[wiki]
+allowed_domains = [
+    "dwarffortresswiki.org",
+    "new.dwarffortresswiki.org",
+    "bay12games.com",
+]
+

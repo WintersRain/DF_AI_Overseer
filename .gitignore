@@ -1,0 +1,10 @@
+/config.toml
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+runs/
+STOP
+*.egg-info/
+
+

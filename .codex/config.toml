@@ -1,0 +1,23 @@
+web_search = "live"
+
+[tools.web_search]
+context_size = "medium"
+allowed_domains = [
+    "dwarffortresswiki.org",
+    "new.dwarffortresswiki.org",
+    "bay12games.com",
+]
+
+[mcp_servers.coppermind]
+command = "python"
+args = ["-m", "uv", "run", "--directory", "E:/VS Code Projects/coppermind", "python", "src/server.py"]
+required = true
+enabled = true
+enabled_tools = ["search_brain", "save_thought", "brain_stats"]
+default_tools_approval_mode = "approve"
+startup_timeout_sec = 30
+tool_timeout_sec = 120
+
+[mcp_servers.coppermind.env]
+COPPERMIND_PROJECT = "dwarf-fortress-ai"
+

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "df-ai-overseer"
+version = "0.1.0"
+description = "Auditable Codex-driven autonomous Dwarf Fortress controller"
+requires-python = ">=3.12"
+dependencies = [
+    "Pillow>=11.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9.0"]
+
+[project.scripts]
+dfai = "dfai.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
