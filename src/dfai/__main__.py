@@ -8,7 +8,7 @@ import sys
 
 from .capture import capture_window
 from .codex_runner import CodexRunner
-from .config import discover_game_executable, executable_status, load_config
+from .config import discover_coppermind_source, discover_game_executable, executable_status, load_config
 from .supervisor import Supervisor
 from .window import find_unique_window, visible_windows
 
@@ -43,7 +43,7 @@ def doctor(root: Path, config_path: Path | None) -> int:
         "Windows": sys.platform == "win32",
         "Codex CLI": bool(status["codex"]),
         "FFmpeg": bool(status["ffmpeg"]),
-        "Coppermind source": Path(r"E:\VS Code Projects\coppermind\src\server.py").exists(),
+        "Coppermind source": bool(discover_coppermind_source(root)),
         "Decision schema": (root / "schemas" / "decision.schema.json").exists(),
         f"Dwarf Fortress executable ({status['game_executable'] or 'not found'})": bool(status["game_exists"]),
     }

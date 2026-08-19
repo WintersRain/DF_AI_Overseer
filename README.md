@@ -1,82 +1,101 @@
 # DF AI Overseer
 
-An auditable, non-training approach to autonomous Dwarf Fortress play.
+An experimental, auditable controller that lets a multimodal Codex model play the Windows/Steam version of Dwarf Fortress through the normal visible interface.
 
-The controller captures the visible Dwarf Fortress window, sends the screenshot and run ledger to an authenticated Codex CLI session, receives a schema-validated action batch, verifies that Dwarf Fortress is still the foreground target, executes the inputs, and records the result. Codex can search a project-specific Coppermind collection and, when needed, the current Dwarf Fortress Wiki.
+The supervisor captures the Dwarf Fortress window, sends the screenshot and a compact run ledger to Codex, validates the returned action batch against a JSON schema, checks that the same game window is still foreground, executes the input, and records the result. The overseer can consult a project-specific [Coppermind](https://github.com/WintersRain/coppermind) knowledge collection seeded from approved Dwarf Fortress Wiki sources.
 
-No Gym environment, behavior cloning, local tensors, DFHack, save inspection, or hidden game-state access is used.
+This is deliberately not a Gym environment. It uses no behavior cloning, local model training, DFHack, memory inspection, save editing, or hidden game-state API.
 
-## Current status
+## Project status
 
-- Codex CLI runtime: verified with the existing authenticated account.
-- Coppermind: installed at `E:\VS Code Projects\coppermind`; this project selects a separate `dwarf-fortress-ai` collection.
-- FFmpeg: installed and used for the visual audit recording.
-- Dwarf Fortress: discovered and verified at D:\Steam\steamapps\common\Dwarf Fortress\Dwarf Fortress.exe; title and executable-identity guards pass.
+This is an early Windows-only research prototype, not a finished Dwarf Fortress bot. The first recorded experiment successfully generated a world and autonomously evaluated embark regions, but it was stopped before establishing and sustaining a fortress. Run recordings, screenshots, and audit ledgers are local artifacts and are intentionally excluded from Git.
+
+The default decision profile is `gpt-5.6-luna` with low reasoning effort. Both values can be changed in `config.toml` to match the models available to your Codex account.
+
+## Requirements
+
+- Windows 10 or 11
+- Dwarf Fortress from Steam
+- Python 3.12 or newer (`py` launcher available)
+- An installed and authenticated [Codex CLI](https://developers.openai.com/codex/cli)
+- [FFmpeg](https://ffmpeg.org/) available on `PATH`
+- [uv](https://docs.astral.sh/uv/) and a local [Coppermind](https://github.com/WintersRain/coppermind) checkout
 
 ## Setup
 
-1. Install Dwarf Fortress for Windows.
-2. Copy `config.example.toml` to `config.toml` and adjust `executable` if auto-discovery does not find it.
-3. From PowerShell in this repository:
+Clone Coppermind beside this repository:
 
 ```powershell
-py -m pip install -e .
-py -m pytest
-py -m dfai doctor
+git clone https://github.com/WintersRain/coppermind.git ..\coppermind
+```
+
+If Coppermind lives elsewhere, set its path for the current PowerShell session:
+
+```powershell
+$env:COPPERMIND_HOME = 'D:\path\to\coppermind'
+```
+
+Then initialize the overseer:
+
+```powershell
+Copy-Item .\config.example.toml .\config.toml
+.\scripts\setup.ps1
+```
+
+`config.toml` is ignored by Git. Leave `game.executable` blank to scan common Steam locations on mounted drives, or set the full path to `Dwarf Fortress.exe`.
+
+Seed the project-specific knowledge collection before the first run:
+
+```powershell
 py -m dfai seed-wiki
 ```
 
-The project uses Codex CLI account authentication by default, so a separate API key is not required.
+## Safe checks
 
-## First safe checks
-
-Dwarf Fortress must be foreground for captures and input. If you alt-tab, the bot pauses without capturing or sending input; it never steals focus back and resumes when the same verified game window is foreground again.
-
-List matching windows:
+Dwarf Fortress must remain foreground for capture and input. If focus moves elsewhere, the supervisor pauses and never steals focus back.
 
 ```powershell
-py -m dfai windows
+py -m dfai windows   # List candidate windows
+py -m dfai capture   # Capture without sending input
+py -m dfai step      # Request one decision without executing it
 ```
 
-Capture the configured game window without sending input:
+## Live recorded run
+
+Start Dwarf Fortress, keep its window visible, and run:
 
 ```powershell
-py -m dfai capture
+.\scripts\launch.ps1
 ```
 
-Ask Codex for one decision but do not execute it:
+The explicit `--live` flag inside that script authorizes game input. Without it, the supervisor is dry-run only. To stop safely, press `Ctrl+C` in the supervisor terminal or create an empty `STOP` file in the active run directory.
 
-```powershell
-py -m dfai step
-```
+Each `runs\<timestamp>\` directory contains:
 
-## Begin a live recorded run
+- `recording.mp4`: visual evidence captured from the game window
+- `audit.jsonl`: timestamped observations, decisions, inputs, and errors
+- `screens\`: the numbered screenshots supplied to the model
+- `state.json`: the compact resumable run ledger
 
-Close or cover sensitive desktop content, place Dwarf Fortress where it will remain for the session, and run:
+Run directories can be large and may contain information visible inside the captured game window. They are ignored by Git.
 
-```powershell
-py -m dfai run --live
-```
+## Experimental rules
 
-Live input requires the explicit `--live` flag. Without it, the supervisor remains in dry-run mode. To stop safely, create an empty `STOP` file in the active run directory or press `Ctrl+C` in the supervisor terminal.
+The success claim is intentionally strict: from a normally generated world, the AI must independently choose a reasonable embark using the in-game finder and sustain a functioning fortress without human decisions or reloads. A bad site choice or preventable collapse is a valid failed run.
 
-Each run is stored beneath `runs\<timestamp>\` with:
+The complete operating contract is in [`AGENTS.md`](AGENTS.md). In particular:
 
-- `recording.mp4` — cropped visual recording of the game client.
-- `audit.jsonl` — observations, decisions, actions, errors, and timestamps.
-- `screens\` — numbered screenshots supplied to the model.
-- `state.json` — compact persistent run ledger.
-
-## Experimental success claim
-
-The first experiment succeeds only if, from a normally generated world, the AI independently chooses a reasonable embark using the in-game site finder and sustains a functioning fortress without human control or reloads. The recording is the evidence; a poor site choice or preventable collapse is a valid failed run.
+- only the visible game UI and approved wiki knowledge may inform decisions;
+- every observation, decision, and action must be audited;
+- the controller must not use DFHack, game memory, hidden APIs, or save manipulation;
+- the game window is never automatically foregrounded.
 
 ## Knowledge policy
 
-The project-local Codex configuration permits live search only against:
+Wiki searches are restricted to:
 
 - `dwarffortresswiki.org`
 - `new.dwarffortresswiki.org`
 - `bay12games.com`
 
-Wiki material saved to Coppermind must be concise, operationally useful, version-aware, and include its source URL.
+Operational summaries saved to Coppermind should be concise, source-attributed, and version-aware.

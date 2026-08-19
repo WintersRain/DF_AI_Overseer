@@ -18,7 +18,8 @@ ffmpeg_command = "ffmpeg"
 
 [codex]
 command = "codex.cmd"
-reasoning_effort = "high"
+model = "gpt-5.6-luna"
+reasoning_effort = "low"
 coppermind_project = "dwarf-fortress-ai"
 
 [wiki]

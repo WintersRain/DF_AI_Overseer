@@ -9,8 +9,8 @@ allowed_domains = [
 ]
 
 [mcp_servers.coppermind]
-command = "python"
-args = ["-m", "uv", "run", "--directory", "E:/VS Code Projects/coppermind", "python", "src/server.py"]
+command = "powershell"
+args = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/coppermind-server.ps1"]
 required = true
 enabled = true
 enabled_tools = ["search_brain", "save_thought", "brain_stats"]

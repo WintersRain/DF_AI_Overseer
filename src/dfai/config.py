@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import os
 from pathlib import Path
 import shutil
 import string
@@ -33,7 +34,8 @@ class RecordingConfig:
 @dataclass(frozen=True)
 class CodexConfig:
     command: str = "codex.cmd"
-    reasoning_effort: str = "high"
+    model: str = "gpt-5.6-luna"
+    reasoning_effort: str = "low"
     coppermind_project: str = "dwarf-fortress-ai"
 
 
@@ -110,6 +112,20 @@ def discover_game_executable(configured: str = "") -> str:
             candidate = drive / relative
             if candidate.is_file():
                 return str(candidate.resolve())
+    return ""
+
+
+def discover_coppermind_source(project_root: Path) -> str:
+    """Find Coppermind from COPPERMIND_HOME or a sibling checkout."""
+    candidates: list[Path] = []
+    configured = os.environ.get("COPPERMIND_HOME", "").strip()
+    if configured:
+        candidates.append(Path(configured))
+    candidates.append(project_root.parent / "coppermind")
+    for candidate in candidates:
+        source = candidate / "src" / "server.py"
+        if source.is_file():
+            return str(source.resolve())
     return ""
 
 
