@@ -12,6 +12,28 @@ def test_click_requires_normalized_coordinates() -> None:
         action.validate()
 
 
+@pytest.mark.parametrize("modifier", ["ctrl", "shift", "alt", "Ctrl", "SHIFT", "Alt"])
+@pytest.mark.parametrize("kind", ["key", "hotkey"])
+def test_modifier_keys_are_accepted(modifier: str, kind: str) -> None:
+    action = Action.from_dict({
+        "kind": kind,
+        "key": modifier if kind == "key" else None,
+        "keys": [modifier, "a"] if kind == "hotkey" else [],
+    })
+
+    assert action.kind == kind
+    if kind == "hotkey":
+        assert action.keys == (modifier, "a")
+    else:
+        assert action.key == modifier
+
+
+@pytest.mark.parametrize("key", ["control", "super", "unsupported"])
+def test_unsupported_hotkey_names_are_rejected(key: str) -> None:
+    with pytest.raises(ValueError, match="Unsupported key"):
+        Action.from_dict({"kind": "hotkey", "keys": [key, "a"]})
+
+
 def test_structured_decision_loads(tmp_path: Path) -> None:
     payload = {
         "observation": "Main menu is visible",

@@ -9,7 +9,7 @@ from typing import Any
 ACTION_KINDS = {"click", "key", "hotkey", "type_text", "wait", "none", "stop"}
 NAMED_KEYS = {
     "enter", "escape", "space", "tab", "backspace", "delete", "home", "end",
-    "pageup", "pagedown", "up", "down", "left", "right",
+    "pageup", "pagedown", "up", "down", "left", "right", "shift", "ctrl", "alt",
     *(f"f{index}" for index in range(1, 13)),
 }
 
